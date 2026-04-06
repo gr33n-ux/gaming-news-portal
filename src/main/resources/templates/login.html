@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="bs"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prijava</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="site-brand site-brand-corner">
+            <a href="/" class="site-logo-link">
+                <img src="/images/pixelnea-logo.png" alt="PixelNea logo" class="site-logo">
+            </a>
+        </div>
+
+        <nav class="nav">
+            <a href="/">Početna</a>
+            <a href="/news">Vijesti</a>
+            <a href="/reviews">Recenzije</a>
+            <a href="/esports">Esports</a>
+            <a href="/guides">Vodiči</a>
+
+            <span sec:authorize="hasRole('ADMIN')">
+                <a href="/admin/articles">Upravljanje člancima</a>
+                <a href="/admin/moderation">Moderacija</a>
+            </span>
+
+            <span sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="logout-btn">Odjava</button>
+                </form>
+            </span>
+
+            <span sec:authorize="!isAuthenticated()">
+                <a href="/login">Prijava</a>
+                <a href="/register">Registracija</a>
+            </span>
+        </nav>
+
+        <form action="/search" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="Pretraži članke...">
+            <button type="submit" class="search-btn">Pretraži</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <section class="form-section">
+        <h2>Prijava</h2>
+
+        <div th:if="${param.error}">
+            <p class="error-message">Pogrešno korisničko ime ili lozinka.</p>
+        </div>
+
+        <div th:if="${param.logout}">
+            <p class="success-message">Uspješno ste se odjavili.</p>
+        </div>
+
+        <div th:if="${param.registered}">
+            <p class="success-message">Registracija uspješna. Sada se možete prijaviti.</p>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="article-form">
+            <label for="username">Korisničko ime</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Lozinka</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit" class="submit-btn">Prijava</button>
+        </form>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 PixelNea</p>
+</footer>
+
+</body>
+</html>

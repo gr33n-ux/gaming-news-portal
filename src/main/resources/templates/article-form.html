@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="bs"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${formTitle}">Forma članka</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="site-brand site-brand-corner">
+            <a href="/" class="site-logo-link">
+                <img src="/images/pixelnea-logo.png" alt="PixelNea logo" class="site-logo">
+            </a>
+        </div>
+
+        <nav class="nav">
+            <a href="/">Početna</a>
+            <a href="/news">Vijesti</a>
+            <a href="/reviews">Recenzije</a>
+            <a href="/esports">Esports</a>
+            <a href="/guides">Vodiči</a>
+
+            <span sec:authorize="hasRole('ADMIN')">
+                <a href="/admin/articles">Upravljanje člancima</a>
+                <a href="/admin/moderation">Moderacija</a>
+            </span>
+
+            <span sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="logout-btn">Odjava</button>
+                </form>
+            </span>
+
+            <span sec:authorize="!isAuthenticated()">
+                <a href="/login">Prijava</a>
+                <a href="/register">Registracija</a>
+            </span>
+        </nav>
+
+        <form action="/search" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="Pretraži članke...">
+            <button type="submit" class="search-btn">Pretraži</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <section class="form-section">
+        <h2 th:text="${formTitle}">Forma članka</h2>
+
+        <form th:action="@{${formAction}}"
+              th:object="${article}"
+              method="post"
+              enctype="multipart/form-data"
+              class="article-form">
+
+            <label for="title">Naslov</label>
+            <input type="text" id="title" th:field="*{title}" required>
+
+            <label for="summary">Sažetak</label>
+            <textarea id="summary" th:field="*{summary}" rows="3" required></textarea>
+
+            <label for="content">Sadržaj</label>
+            <textarea id="content" th:field="*{content}" rows="8" required></textarea>
+
+            <label for="author">Autor</label>
+            <input type="text" id="author" th:field="*{author}" required>
+
+            <label for="category">Kategorija</label>
+            <select id="category" th:field="*{category}" required>
+                <option value="">-- Odaberi kategoriju --</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}">
+                </option>
+            </select>
+
+            <label for="status">Status</label>
+            <select id="status" th:field="*{status}" required>
+                <option th:each="statusOption : ${statuses}"
+                        th:value="${statusOption}"
+                        th:text="${statusOption.toString() == 'DRAFT' ? 'NACRT' : 'OBJAVLJEN'}">
+                </option>
+            </select>
+
+            <div class="featured-checkbox-row">
+                <input type="checkbox" id="featured" th:field="*{featured}">
+                <label for="featured">Postavi kao izdvojeni članak</label>
+            </div>
+
+            <label for="imageFile">Otpremi sliku</label>
+            <input type="file" id="imageFile" name="imageFile" accept="image/*">
+
+            <div th:if="${article.imageUrl != null and !#strings.isEmpty(article.imageUrl)}" class="current-image-preview">
+                <p>Trenutna slika:</p>
+                <img th:src="${article.imageUrl}" alt="Trenutna slika članka" class="preview-image">
+            </div>
+
+            <button type="submit" class="submit-btn">Sačuvaj članak</button>
+        </form>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 PixelNea</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bs"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Početna</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="site-brand site-brand-corner">
+            <a href="/" class="site-logo-link">
+                <img src="/images/pixelnea-logo.png" alt="PixelNea logo" class="site-logo">
+            </a>
+        </div>
+
+        <nav class="nav">
+            <a href="/">Početna</a>
+            <a href="/news">Vijesti</a>
+            <a href="/reviews">Recenzije</a>
+            <a href="/esports">Esports</a>
+            <a href="/guides">Vodiči</a>
+
+            <span sec:authorize="hasRole('ADMIN')">
+                <a href="/admin/articles">Upravljanje člancima</a>
+                <a href="/admin/moderation">Moderacija</a>
+            </span>
+
+            <span sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="logout-btn">Odjava</button>
+                </form>
+            </span>
+
+            <span sec:authorize="!isAuthenticated()">
+                <a href="/login">Prijava</a>
+                <a href="/register">Registracija</a>
+            </span>
+        </nav>
+
+        <form action="/search" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="Pretraži članke...">
+            <button type="submit" class="search-btn">Pretraži</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+
+    <section th:if="${featuredArticle != null}" class="featured-section">
+        <h2>Izdvojeni članak</h2>
+
+        <div class="featured-article">
+            <div class="featured-image-wrapper">
+                <img th:src="${featuredArticle.imageUrl}" alt="Izdvojena slika članka">
+            </div>
+
+            <div class="featured-content">
+                <span class="featured-badge">Izdvojeno</span>
+
+                <h2 th:text="${featuredArticle.title}">Naslov izdvojenog članka</h2>
+
+                <p class="featured-summary" th:text="${featuredArticle.summary}">Sažetak izdvojenog članka</p>
+
+                <p>
+                    <strong>Kategorija:</strong>
+                    <span th:text="${featuredArticle.category.displayName}">Vijesti</span>
+                </p>
+
+                <div class="article-meta">
+                    <span th:text="${featuredArticle.author}">Autor</span>
+                    <span th:text="${featuredArticle.publishedAt != null ? #temporals.format(featuredArticle.publishedAt, 'dd.MM.yyyy. HH:mm') : '-'}">Datum</span>
+                </div>
+
+                <a th:href="@{/article/{id}(id=${featuredArticle.id})}" class="read-more-btn">
+                    Pročitaj više
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Najnoviji članci</h2>
+
+        <div th:if="${#lists.isEmpty(regularArticles) and featuredArticle == null}">
+            <p>Nema dostupnih članaka.</p>
+        </div>
+
+        <div class="articles-grid">
+            <div class="article-card" th:each="article : ${regularArticles}">
+                <div class="article-image-wrapper">
+                    <img th:src="${article.imageUrl}" alt="Slika članka">
+                </div>
+
+                <h3 th:text="${article.title}">Naslov</h3>
+                <p th:text="${article.summary}">Sažetak</p>
+
+                <p>
+                    <strong>Kategorija:</strong>
+                    <span th:text="${article.category.displayName}">Vijesti</span>
+                </p>
+                <p th:text="${article.author}">Autor</p>
+                <p th:text="${article.publishedAt != null ? #temporals.format(article.publishedAt, 'dd.MM.yyyy. HH:mm') : '-'}">Datum</p>
+
+                <a th:href="@{/article/{id}(id=${article.id})}" class="read-more-btn">Pročitaj više</a>
+            </div>
+        </div>
+
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/(page=${currentPage - 1}, size=${pageSize})}">
+                Prethodna
+            </a>
+
+            <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:href="@{/(page=${i}, size=${pageSize})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == currentPage} ? 'active-page' : ''">
+                </a>
+            </span>
+
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/(page=${currentPage + 1}, size=${pageSize})}">
+                Sljedeća
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 PixelNea</p>
+</footer>
+
+</body>
+</html>

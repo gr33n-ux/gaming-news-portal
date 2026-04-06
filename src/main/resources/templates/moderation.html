@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bs"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderacija</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="site-brand site-brand-corner">
+            <a href="/" class="site-logo-link">
+                <img src="/images/pixelnea-logo.png" alt="PixelNea logo" class="site-logo">
+            </a>
+        </div>
+
+        <nav class="nav">
+            <a href="/">Početna</a>
+            <a href="/news">Vijesti</a>
+            <a href="/reviews">Recenzije</a>
+            <a href="/esports">Esports</a>
+            <a href="/guides">Vodiči</a>
+
+            <span sec:authorize="hasRole('ADMIN')">
+                <a href="/admin/articles">Upravljanje člancima</a>
+                <a href="/admin/moderation">Moderacija</a>
+            </span>
+
+            <span sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="logout-btn">Odjava</button>
+                </form>
+            </span>
+
+            <span sec:authorize="!isAuthenticated()">
+                <a href="/login">Prijava</a>
+                <a href="/register">Registracija</a>
+            </span>
+        </nav>
+
+        <form action="/search" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="Pretraži članke...">
+            <button type="submit" class="search-btn">Pretraži</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <section class="moderation-section">
+        <h2>Moderacija komentara</h2>
+
+        <div class="moderation-box">
+            <h3>Svi komentari</h3>
+
+            <div th:if="${#lists.isEmpty(latestComments)}">
+                <p>Nema dostupnih komentara.</p>
+            </div>
+
+            <div class="comments-table-wrapper" th:if="${not #lists.isEmpty(latestComments)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Autor</th>
+                        <th>Komentar</th>
+                        <th>Članak</th>
+                        <th>Datum</th>
+                        <th>Akcija</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="comment : ${latestComments}">
+                        <td th:text="${comment.user.username}">Admin</td>
+                        <td th:text="${comment.content}">Tekst komentara</td>
+                        <td th:text="${comment.article.title}">Naslov članka</td>
+                        <td th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy. HH:mm')}">31.03.2026. 23:15</td>
+                        <td>
+                            <form th:action="@{/admin/comments/delete/{commentId}(commentId=${comment.id})}" method="post">
+                                <input type="hidden" name="articleId" th:value="${comment.article.id}">
+                                <button type="submit"
+                                        class="delete-comment-btn"
+                                        onclick="return confirm('Da li ste sigurni da želite obrisati ovaj komentar?');">
+                                    Obriši
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 PixelNea</p>
+</footer>
+
+</body>
+</html>

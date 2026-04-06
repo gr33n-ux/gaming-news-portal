@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<nav class="nav">
+    <a href="/">Home</a>
+
+    <span sec:authorize="isAuthenticated()">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/articles">Manage</a>
+        <a href="/admin/articles/new">Add</a>
+
+        <form th:action="@{/logout}" method="post">
+            <button>Logout</button>
+        </form>
+    </span>
+</nav>
+
+<h2>Dashboard</h2>
+
+<p>Total: <span th:text="${totalArticles}"></span></p>
+<p>News: <span th:text="${newsCount}"></span></p>
+<p>Reviews: <span th:text="${reviewsCount}"></span></p>
+<p>Esports: <span th:text="${esportsCount}"></span></p>
+<p>Guides: <span th:text="${guidesCount}"></span></p>
+
+</body>
+</html>
